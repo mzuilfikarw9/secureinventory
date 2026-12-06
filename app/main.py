@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException, Request, status
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
@@ -7,6 +9,22 @@ from app.models import Product
 app = FastAPI(title="SecureInventory")
 
 products: dict[int, Product] = {}
+
+SECURITY_HEADERS = {
+    # Stop browsers from sniffing JSON responses as HTML or script.
+    "X-Content-Type-Options": "nosniff",
+    # Only same-origin pages may load responses as cross-origin resources.
+    "Cross-Origin-Resource-Policy": "same-origin",
+}
+
+
+@app.middleware("http")
+async def add_security_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    response.headers.update(SECURITY_HEADERS)
+    return response
 
 
 @app.get("/health")
