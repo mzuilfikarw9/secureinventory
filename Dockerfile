@@ -13,9 +13,12 @@ WORKDIR /app
 
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app
 
-COPY requirements.txt .
-RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2.0" \
-    && python -m pip install --no-cache-dir -r requirements.txt
+# Pin pip exactly: it vendors certifi, so an unpinned or cached pip can
+# ship an outdated CA bundle. Install from the lock file so the image gets
+# the same versions that the SCA scan checks.
+COPY requirements.lock .
+RUN python -m pip install --no-cache-dir --upgrade "pip==26.2.2" \
+    && python -m pip install --no-cache-dir -r requirements.lock
 
 COPY app/ ./app/
 
