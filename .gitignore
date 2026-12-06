@@ -16,6 +16,12 @@ __pycache__/
 # Secret scan reports
 reports/
 
+# Trivy scan reports
+trivy-*.json
+
+# macOS metadata
+.DS_Store
+
 # Coverage and SonarScanner working files
 .coverage
 .scannerwork/

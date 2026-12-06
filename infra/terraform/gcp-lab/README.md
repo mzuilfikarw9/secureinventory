@@ -9,9 +9,10 @@ Minimal, disposable GKE environment for the SecureInventory DevSecOps lab:
   public but restricted to `authorized_cidr`
 - One Spot `e2-standard-2` node (30 GB `pd-balanced` boot disk)
 
-State is local (`terraform.tfstate`, git-ignored). It contains sensitive
-cluster data: never commit or share it. If it is lost, resources must be
-deleted manually.
+State is stored remotely in the GCS bucket
+`secureinventory-tfstate-zoeldjian9` (prefix `gcp-lab`, see `versions.tf`).
+It contains sensitive cluster data: keep the bucket private and never copy
+the state into the repo.
 
 ## Prerequisites
 
@@ -54,7 +55,20 @@ your region with the GCP pricing calculator.
 | Cloud NAT (1 gateway, little traffic) | ~$1–2 |
 | **Total running 24/7** | **~$20** |
 
-To pause compute between sessions, set `node_count = 0` and apply.
+## Pause and resume
+
+To pause between sessions, set `node_count = 0` and apply. To also stop
+Cloud NAT charges, remove the `google_compute_router_nat` block from
+`network.tf` locally before applying (do not commit that removal).
+
+To resume:
+
+1. Restore the NAT block (`git restore network.tf`). Without it, private
+   nodes cannot pull images and pods stay in `ImagePullBackOff`.
+2. Set `node_count = 1`.
+3. Update `authorized_cidr` to your current public IPv4
+   (`curl -4 ifconfig.me`), or `kubectl` will time out.
+4. Plan and apply, then delete any pods stuck in `ImagePullBackOff`.
 
 ## Teardown
 
