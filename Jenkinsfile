@@ -53,7 +53,7 @@ pipeline {
             steps {
                 sh '''
                     set -eu
-                    docker build -t secureinventory:${BUILD_NUMBER} .
+                    docker build --pull -t secureinventory:${BUILD_NUMBER} .
                 '''
             }
         }
